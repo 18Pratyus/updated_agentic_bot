@@ -16,6 +16,17 @@ RUN npm ci
 
 FROM node:22-slim AS builder
 WORKDIR /app
+# Next.js's build step statically analyzes every API route by actually
+# importing its module tree, which runs lib/auth/jwt-secrets.ts's top-level
+# code — it throws immediately if these are unset. The real values only need
+# to exist at container RUNTIME (they're supplied there via .env.local /
+# env_file); these build-time values are throwaway placeholders, deliberately
+# NOT the real secrets, since a build-arg gets baked into the image's layer
+# history where anyone with the image could read it back out.
+ARG JWT_ACCESS_SECRET=build-time-placeholder-unused-at-runtime
+ARG JWT_REFRESH_SECRET=build-time-placeholder-unused-at-runtime
+ENV JWT_ACCESS_SECRET=$JWT_ACCESS_SECRET
+ENV JWT_REFRESH_SECRET=$JWT_REFRESH_SECRET
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
