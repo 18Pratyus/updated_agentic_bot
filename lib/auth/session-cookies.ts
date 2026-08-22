@@ -5,9 +5,19 @@ const ACCESS_COOKIE = "access_token";
 const REFRESH_COOKIE = "refresh_token";
 const ACCESS_COOKIE_MAX_AGE = 60 * 15;
 
+// A Secure cookie is dropped by the browser on a plain http:// origin — the
+// VM deploy has no TLS cert yet (see deployment notes), so it must opt out
+// explicitly via COOKIE_SECURE=false or every session cookie is silently
+// discarded, bouncing every authenticated page back to /login. Defaults to
+// the NODE_ENV check so a real HTTPS deployment stays secure without
+// needing this var set at all.
+const COOKIE_SECURE = process.env.COOKIE_SECURE
+  ? process.env.COOKIE_SECURE === "true"
+  : process.env.NODE_ENV === "production";
+
 const baseCookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  secure: COOKIE_SECURE,
   sameSite: "lax" as const,
   path: "/",
 };
