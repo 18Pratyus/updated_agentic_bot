@@ -1,6 +1,6 @@
 # node:22-slim, not alpine: better-sqlite3 ships prebuilt binaries for glibc
 # platforms via prebuild-install. Alpine is musl-based, which would force a
-# from-source compile (needs python3/make/g++) and is slower and more fragile.
+# from-source compile (needs python3/make/g++) and is slower and more fragile..
 FROM node:22-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
