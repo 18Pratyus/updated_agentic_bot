@@ -1,8 +1,16 @@
-# node:22-slim, not alpine: better-sqlite3 ships prebuilt binaries for glibc
-# platforms via prebuild-install. Alpine is musl-based, which would force a
-# from-source compile (needs python3/make/g++) and is slower and more fragile..
+# node:22-slim, not alpine: alpine is musl-based, and better-sqlite3's
+# prebuilt binaries are glibc-only, so musl guarantees a from-source compile.
 FROM node:22-slim AS deps
 WORKDIR /app
+# better-sqlite3 is a native addon. It PREFERS a prebuilt binary, but there
+# isn't one for every node/ABI combination — when the download misses, npm
+# silently falls back to `node-gyp rebuild`, which needs a C++ toolchain that
+# node:22-slim does not ship. Installing it here rather than hoping for the
+# prebuilt: this stage is discarded, only node_modules is copied forward, so
+# the toolchain never reaches the final image.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 make g++ \
+    && rm -rf /var/lib/apt/lists/*
 COPY package.json package-lock.json ./
 RUN npm ci
 
