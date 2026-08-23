@@ -88,4 +88,5 @@ export type RagStatus = {
 
 /** Mirrors business_logic/rag/source_limits.py — kept in step by hand. */
 export const MAX_PASTED_CHARS = 4_000;
+export const MIN_PASTED_CHARS = 500;
 export const ALLOWED_UPLOAD_EXTENSIONS = ".pdf,.txt";

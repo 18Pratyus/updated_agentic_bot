@@ -29,10 +29,14 @@ export function LlmProviderSwitcher() {
     <select
       value={provider}
       onChange={(e) => handleChange(e.target.value as Provider)}
+      aria-label="Select model"
       className="rounded-md border border-border bg-background px-2 py-1.5 text-xs font-medium text-foreground"
     >
-      <option value="ollama">Ollama (cloud)</option>
-      <option value="gemini">Gemini 3.5 Flash-Lite</option>
+      {/* Neutral labels rather than provider names: which vendor is behind a
+          model is not something the user acts on, and the names change with
+          every version bump. o- / g- keep the two distinguishable. */}
+      <option value="ollama">o-cloud-1</option>
+      <option value="gemini">g-cloud-1</option>
     </select>
   );
 }

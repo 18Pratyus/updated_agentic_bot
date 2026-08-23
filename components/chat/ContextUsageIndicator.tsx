@@ -58,7 +58,11 @@ export function ContextUsageIndicator({
 
   if (!usage) return null;
 
-  const percent = Math.round(usage.usage_percent);
+  const percent = usage.usage_percent;
+  // A real conversation sits well under 1% of a 128k window, where rounding to
+  // a whole number reads as 0% and looks broken. One decimal below 1% shows
+  // the indicator is live; past that the fraction is noise.
+  const percentLabel = percent < 1 ? percent.toFixed(1) : Math.round(percent);
 
   return (
     <div className="relative py-1">
@@ -79,7 +83,7 @@ export function ContextUsageIndicator({
             border: "1px solid currentColor",
           }}
         />
-        {isCompacting ? "Compacting…" : `${percent}% context`}
+        {isCompacting ? "Compacting…" : `${percentLabel}% context`}
       </button>
 
       {isMenuOpen && (

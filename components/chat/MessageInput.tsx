@@ -68,11 +68,7 @@ export function MessageInput({
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2">
             <AgentModeToggle isOn={agentMode} onChange={onAgentModeChange} />
-            <SelfRagButton
-              onClick={selfRag.toggle}
-              hasKnowledgeBase={ragStatus.hasKnowledgeBase}
-              isBuilding={ragStatus.isBuilding}
-            />
+            <SelfRagButton onClick={selfRag.toggle} isBuilding={ragStatus.isBuilding} />
             {/* Only meaningful once there is something to search — until then
                 the switch would be a control over nothing. */}
             {ragStatus.hasKnowledgeBase && (

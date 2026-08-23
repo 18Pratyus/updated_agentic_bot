@@ -41,7 +41,7 @@ export function KnowledgeBaseToggle({
           className={`h-4 w-4 rounded-full bg-background transition-transform ${isOn ? "translate-x-4" : "translate-x-0"}`}
         />
       </span>
-      My documents {isOn ? "on" : "off"}
+      My RAG document {isOn ? "on" : "off"}
     </button>
   );
 }

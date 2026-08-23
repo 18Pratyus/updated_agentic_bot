@@ -9,11 +9,9 @@
  */
 export function SelfRagButton({
   onClick,
-  hasKnowledgeBase,
   isBuilding,
 }: {
   onClick: () => void;
-  hasKnowledgeBase: boolean;
   isBuilding: boolean;
 }) {
   return (
@@ -30,11 +28,11 @@ export function SelfRagButton({
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
           Building
         </span>
-      ) : hasKnowledgeBase ? (
-        <span className="rounded-full bg-surface-hover px-1.5 py-0.5 text-[10px] font-semibold text-muted">
-          Ready
-        </span>
       ) : (
+        // Stays "New" even once a knowledge base exists. The badge is doing
+        // marketing work, not reporting state — the panel behind it shows what
+        // is actually loaded, and a muted "Ready" here reads as finished and
+        // stops drawing the eye of someone who has not tried it yet.
         <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-accent-foreground">
           New
         </span>

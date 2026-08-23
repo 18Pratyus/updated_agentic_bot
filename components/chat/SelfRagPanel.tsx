@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getRagStatus, planRag, startRagBuild } from "@/lib/apis/rag-client";
 import type { RagJob, RagPlan, RagStatus } from "@/lib/types/rag";
-import { ALLOWED_UPLOAD_EXTENSIONS, MAX_PASTED_CHARS } from "@/lib/types/rag";
+import { ALLOWED_UPLOAD_EXTENSIONS, MAX_PASTED_CHARS, MIN_PASTED_CHARS } from "@/lib/types/rag";
 import { RagProgressCard } from "./RagProgressCard";
 import { RagTuningSlider } from "./RagTuningSlider";
 
@@ -91,6 +91,12 @@ export function SelfRagPanel({
     setError(null);
     if (sourceType === "pasted_text") {
       if (!pastedText.trim()) return setError("Paste some text first.");
+      if (pastedText.length < MIN_PASTED_CHARS) {
+        return setError(
+          `That's ${pastedText.length.toLocaleString()} characters — a knowledge base ` +
+            `needs at least ${MIN_PASTED_CHARS.toLocaleString()} to have enough to search.`
+        );
+      }
       if (pastedText.length > MAX_PASTED_CHARS) {
         return setError(
           `That's ${pastedText.length.toLocaleString()} characters — pasted text is capped at ` +
@@ -319,6 +325,9 @@ function SourceChoice({
   onNext: () => void;
 }) {
   const over = pastedText.length > MAX_PASTED_CHARS;
+  // Only once they have started typing — "500 more needed" on an empty box
+  // reads as a demand before they have done anything.
+  const under = pastedText.length > 0 && pastedText.length < MIN_PASTED_CHARS;
 
   return (
     <div className="flex flex-col gap-3">
@@ -350,9 +359,12 @@ function SourceChoice({
             placeholder="Paste your notes here…"
             className="resize-none rounded-lg border border-border bg-background p-2.5 text-xs text-foreground outline-none placeholder:text-muted"
           />
-          <p className={`text-[11px] ${over ? "text-danger" : "text-muted"}`}>
+          <p className={`text-[11px] ${over || under ? "text-danger" : "text-muted"}`}>
             {pastedText.length.toLocaleString()} / {MAX_PASTED_CHARS.toLocaleString()} characters
             {over && " — too long for pasting. Upload it as a file instead."}
+            {under &&
+              ` — ${(MIN_PASTED_CHARS - pastedText.length).toLocaleString()} more needed ` +
+                `(minimum ${MIN_PASTED_CHARS.toLocaleString()}).`}
           </p>
         </>
       ) : (
