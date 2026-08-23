@@ -10,6 +10,13 @@
   --accent: #1a1a19;
   --accent-foreground: #ffffff;
   --danger: #c0392b;
+
+  /* GitaNova brand ramp — used by the auth showcase. */
+  --brand-emerald: #10b981;
+  --brand-cyan: #06b6d4;
+  --brand-violet: #8b5cf6;
+  --brand-blue: #3b82f6;
+  --brand-amber: #f59e0b;
 }
 
 @theme inline {
@@ -22,6 +29,11 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-danger: var(--danger);
+  --color-brand-emerald: var(--brand-emerald);
+  --color-brand-cyan: var(--brand-cyan);
+  --color-brand-violet: var(--brand-violet);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-amber: var(--brand-amber);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -29,4 +41,121 @@
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+/* ---------------------------------------------------------------------------
+   Auth showcase visuals. Pure CSS + inline SVG — no images, no extra requests.
+   --------------------------------------------------------------------------- */
+
+.gn-showcase {
+  background:
+    radial-gradient(58% 44% at 50% 42%, rgba(16, 185, 129, 0.13), transparent 70%),
+    radial-gradient(46% 40% at 88% 82%, rgba(139, 92, 246, 0.12), transparent 72%),
+    radial-gradient(42% 38% at 8% 12%, rgba(6, 182, 212, 0.1), transparent 72%),
+    linear-gradient(160deg, #fbfdfc 0%, #f5f8f9 55%, #f6f4fb 100%);
+}
+
+.gn-brand-text {
+  background: linear-gradient(96deg, var(--brand-emerald), var(--brand-cyan) 45%, var(--brand-violet));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gn-cta {
+  background: linear-gradient(96deg, var(--brand-emerald), var(--brand-cyan) 48%, var(--brand-violet));
+}
+
+/* The orbit is authored at a fixed 680×520 so its arrows land exactly. To keep
+   the auth screen inside one viewport, scale it down by whichever axis is
+   tighter — and shrink the reserved box by the same factor, since `transform`
+   alone leaves the original footprint behind. */
+.gn-stage-wrap {
+  --sh: 0.58;
+  --sw: 0.55;
+  --gn-scale: min(var(--sh), var(--sw));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(520px * var(--gn-scale));
+  width: calc(680px * var(--gn-scale));
+}
+
+.gn-stage {
+  flex: none;
+  transform: scale(var(--gn-scale));
+}
+
+@media (min-height: 820px) {
+  .gn-stage-wrap {
+    --sh: 0.74;
+  }
+}
+
+@media (min-height: 940px) {
+  .gn-stage-wrap {
+    --sh: 0.86;
+  }
+}
+
+@media (min-width: 1280px) {
+  .gn-stage-wrap {
+    --sw: 0.78;
+  }
+}
+
+@media (min-width: 1536px) {
+  .gn-stage-wrap {
+    --sw: 0.92;
+  }
+}
+
+/* Robot idle bob. */
+.gn-float {
+  animation: gn-float 6s ease-in-out infinite;
+}
+
+/* Neon platform ring under the robot. */
+.gn-halo {
+  animation: gn-halo 4.5s ease-in-out infinite;
+}
+
+/* Flow arrows tracing the loop. */
+.gn-flow {
+  stroke-dasharray: 6 7;
+  animation: gn-flow 1.6s linear infinite;
+}
+
+@keyframes gn-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes gn-halo {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes gn-flow {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gn-float,
+  .gn-halo,
+  .gn-flow {
+    animation: none;
+  }
 }

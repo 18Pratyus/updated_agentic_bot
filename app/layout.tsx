@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AgenticBot",
-  description: "AgenticBot — an agentic chatbot with browser and vision capabilities",
+  title: "GitaNova",
+  description: "GitaNova — an agentic chatbot with browser and vision capabilities",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

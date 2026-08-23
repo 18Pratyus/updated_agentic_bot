@@ -3,11 +3,23 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import {
+  ArrowRightIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LockIcon,
+  UserIcon,
+  UserPlusIcon,
+} from "@/components/auth/icons";
+
+const FIELD =
+  "w-full rounded-xl border border-border bg-background py-3 pl-10 pr-3 text-sm text-foreground placeholder:text-muted/70 outline-none transition-colors focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20";
 
 export function LoginForm() {
   const router = useRouter();
   const [usernameOrEmail, setUsernameOrEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -39,55 +51,87 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="usernameOrEmail" className="text-sm font-medium text-foreground">
-          Username or email
-        </label>
-        <input
-          id="usernameOrEmail"
-          name="usernameOrEmail"
-          type="text"
-          autoComplete="username"
-          required
-          value={usernameOrEmail}
-          onChange={(e) => setUsernameOrEmail(e.target.value)}
-          className="rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-accent"
-        />
+    <div className="flex w-full flex-col gap-5">
+      <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="usernameOrEmail" className="text-sm font-medium text-foreground">
+            Username or email
+          </label>
+          <div className="relative">
+            <UserIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input
+              id="usernameOrEmail"
+              name="usernameOrEmail"
+              type="text"
+              autoComplete="username"
+              placeholder="you@example.com"
+              required
+              value={usernameOrEmail}
+              onChange={(e) => setUsernameOrEmail(e.target.value)}
+              className={FIELD}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="password" className="text-sm font-medium text-foreground">
+            Password
+          </label>
+          <div className="relative">
+            <LockIcon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={`${FIELD} pr-11`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((visible) => !visible)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted transition-colors hover:text-foreground"
+            >
+              {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        {error && (
+          <p role="alert" className="rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="gn-cta group mt-1 flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(16,185,129,0.7)] transition-opacity hover:opacity-95 disabled:opacity-60"
+        >
+          {isSubmitting ? "Signing in…" : "Sign in"}
+          {!isSubmitting && (
+            <ArrowRightIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          )}
+        </button>
+      </form>
+
+      <div className="flex items-center gap-3">
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-xs text-muted">or</span>
+        <span className="h-px flex-1 bg-border" />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="text-sm font-medium text-foreground">
-          Password
-        </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none transition-colors focus:border-accent"
-        />
-      </div>
-
-      {error && <p className="text-sm text-danger">{error}</p>}
-
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="mt-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
+      <Link
+        href="/register"
+        className="flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-surface"
       >
-        {isSubmitting ? "Signing in…" : "Sign in"}
-      </button>
-
-      <p className="text-center text-sm text-muted">
-        Don&apos;t have an account?{" "}
-        <Link href="/register" className="font-medium text-foreground underline underline-offset-2">
-          Create one
-        </Link>
-      </p>
-    </form>
+        <UserPlusIcon className="h-4 w-4" />
+        Create new account
+      </Link>
+    </div>
   );
 }
