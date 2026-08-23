@@ -6,6 +6,7 @@ import { editMessage, sendMessage } from "@/lib/apis/chat-client";
 import { MessageBubble } from "./MessageBubble";
 import { MessageInput } from "./MessageInput";
 import { TypingIndicator } from "./TypingIndicator";
+import { LiveBrowserView } from "./LiveBrowserView";
 import { ContextUsageIndicator } from "./ContextUsageIndicator";
 
 export function ChatWindow({
@@ -109,6 +110,9 @@ export function ChatWindow({
             />
           ))}
           {isReplying && <TypingIndicator agentMode={agentMode} />}
+          {/* Only in agent mode: a plain chat reply never opens a browser, so
+              polling for one would be requests that can only ever return 204. */}
+          {isReplying && agentMode && <LiveBrowserView />}
           {error && <p className="text-sm text-red-500">{error}</p>}
         </div>
       </div>
