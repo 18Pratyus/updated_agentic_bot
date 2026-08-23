@@ -23,13 +23,17 @@ export function FeaturesGuide({ onClose }: { onClose: () => void }) {
   // null = the overview. A feature = its tour, at stepIndex.
   const [tour, setTour] = useState<Feature | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
+  // The screenshot being viewed full size, if any.
+  const [zoomed, setZoomed] = useState<string | null>(null);
 
   // Escape backs out one level rather than closing outright, so someone deep
   // in a tour is not thrown all the way out by one keypress.
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
-      if (tour) {
+      if (zoomed) {
+        setZoomed(null);
+      } else if (tour) {
         setTour(null);
         setStepIndex(0);
       } else {
@@ -38,7 +42,7 @@ export function FeaturesGuide({ onClose }: { onClose: () => void }) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [tour, onClose]);
+  }, [tour, zoomed, onClose]);
 
   function startTour(feature: Feature) {
     setTour(feature);
@@ -70,11 +74,45 @@ export function FeaturesGuide({ onClose }: { onClose: () => void }) {
             onStepChange={setStepIndex}
             onExit={exitTour}
             onClose={onClose}
+            onZoom={setZoomed}
           />
         ) : (
           <Overview onStartTour={startTour} onClose={onClose} />
         )}
       </div>
+
+      {zoomed && <ZoomedScreenshot src={zoomed} onClose={() => setZoomed(null)} />}
+    </div>
+  );
+}
+
+/** One screenshot at full size, over everything else. Click anywhere to dismiss. */
+function ZoomedScreenshot({ src, onClose }: { src: string; onClose: () => void }) {
+  return (
+    <div
+      className="fixed inset-0 z-60 flex items-center justify-center bg-black/80 p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Screenshot, full size"
+      // Stops the click from also reaching the guide's backdrop behind it,
+      // which would close the whole guide instead of just this image.
+      onMouseDown={(event) => {
+        event.stopPropagation();
+        onClose();
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element --
+          plain img on purpose: this is shown at whatever size the viewport
+          allows, so there is no width/height to hand next/image, and the file
+          is already local and correctly sized. */}
+      <img
+        src={src}
+        alt="Screenshot, full size"
+        className="max-h-full max-w-full rounded-lg object-contain shadow-2xl"
+      />
+      <span className="pointer-events-none absolute bottom-6 text-xs text-white/70">
+        Click anywhere to close
+      </span>
     </div>
   );
 }
@@ -154,12 +192,14 @@ function TourView({
   onStepChange,
   onExit,
   onClose,
+  onZoom,
 }: {
   feature: Feature;
   stepIndex: number;
   onStepChange: (next: number) => void;
   onExit: () => void;
   onClose: () => void;
+  onZoom: (src: string) => void;
 }) {
   const step = feature.steps[stepIndex];
   const isLast = stepIndex === feature.steps.length - 1;
@@ -201,21 +241,30 @@ function TourView({
         <p className="text-sm leading-relaxed text-muted">{step.body}</p>
 
         {step.image && step.width && step.height && (
-          <div className="mt-1 overflow-hidden rounded-lg border border-border bg-surface-hover">
+          <button
+            type="button"
+            onClick={() => onZoom(step.image!)}
+            title="Click to view full size"
+            className="group relative mt-1 overflow-hidden rounded-lg border border-border bg-surface-hover p-2 transition-colors hover:border-accent"
+          >
             <Image
               src={step.image}
               alt={step.title}
               width={step.width}
               height={step.height}
-              // h-auto with an explicit width keeps the arrow aligned with what
-              // it points at — any cropping would separate the two.
-              className="h-auto w-full"
-              // These are local, already-sized screenshots; optimizing them
-              // buys nothing and only adds a build step.
+              // object-contain inside a capped height: the WHOLE screenshot
+              // stays visible, arrow included. Cropping to fill would cut off
+              // the very thing the arrow points at, and letting a 780px-tall
+              // image run at full width pushes the Next button off screen.
+              className="mx-auto max-h-[220px] w-auto object-contain"
+              // Local, already-sized screenshots — optimizing buys nothing.
               unoptimized
               priority={stepIndex === 0}
             />
-          </div>
+            <span className="pointer-events-none absolute bottom-3 right-3 rounded-md bg-foreground/80 px-2 py-1 text-[10px] font-medium text-background opacity-0 transition-opacity group-hover:opacity-100">
+              Click to enlarge
+            </span>
+          </button>
         )}
       </div>
 

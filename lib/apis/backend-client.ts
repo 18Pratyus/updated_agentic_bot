@@ -25,5 +25,10 @@ export async function backendFetch<T>(path: string, init?: RequestInit): Promise
     throw new BackendError(response.status, body.detail ?? `Backend request failed: ${response.status}`);
   }
 
+  // 204 means the backend deliberately sent no body (DELETE does this).
+  // Parsing it as JSON would throw on the empty string and turn a successful
+  // request into an error.
+  if (response.status === 204) return undefined as T;
+
   return response.json() as Promise<T>;
 }

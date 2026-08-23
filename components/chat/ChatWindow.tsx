@@ -5,6 +5,7 @@ import type { ChatMessage, Conversation } from "@/lib/types/chat";
 import { editMessage, sendMessage } from "@/lib/apis/chat-client";
 import { MessageBubble } from "./MessageBubble";
 import { MessageInput } from "./MessageInput";
+import { TypingIndicator } from "./TypingIndicator";
 import { ContextUsageIndicator } from "./ContextUsageIndicator";
 
 export function ChatWindow({
@@ -107,6 +108,7 @@ export function ChatWindow({
               disabled={isReplying}
             />
           ))}
+          {isReplying && <TypingIndicator agentMode={agentMode} />}
           {error && <p className="text-sm text-red-500">{error}</p>}
         </div>
       </div>

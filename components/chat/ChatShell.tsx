@@ -6,6 +6,7 @@ import { Sidebar } from "./Sidebar";
 import { ChatTopBar } from "./ChatTopBar";
 import { FeaturesGuide } from "./FeaturesGuide";
 import { SelfRagPanel } from "./SelfRagPanel";
+import { WelcomeModal } from "./WelcomeModal";
 import { SelfRagContext } from "./self-rag-context";
 
 export function ChatShell({
@@ -34,6 +35,8 @@ export function ChatShell({
           </div>
         </div>
       </div>
+
+      <WelcomeModal username={username} onOpenFeaturesGuide={() => setIsFeaturesGuideOpen(true)} />
 
       {isFeaturesGuideOpen && <FeaturesGuide onClose={() => setIsFeaturesGuideOpen(false)} />}
     </SelfRagContext.Provider>
